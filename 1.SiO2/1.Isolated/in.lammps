@@ -1,0 +1,51 @@
+###########################################
+# Isolated_atom energies
+#
+###########################################
+
+variable potdir string "../../potentials"
+
+# Initialization
+units metal
+dimension 3
+boundary p p p
+atom_style charge
+
+# Simulation box
+region mybox block 0 30 0 30 0 30 units box
+create_box 2 mybox
+
+mass 1 28.0855
+mass 2 15.994
+
+include ${potdir}/in.vashishta
+
+
+
+# Monitoring
+thermo 1
+thermo_style custom step atoms pe etotal
+
+
+# Energy valriable
+variable E equal pe
+
+# Create Si
+create_atoms 1 single 15 15 15 units box
+
+# Calculate Energy
+run 0 
+
+
+write_data Si.data
+
+# Remove Si atom
+delete_atoms group all
+
+#Create a single O atom
+create_atoms 2 single 15 15 15 units box
+
+run 0
+
+
+

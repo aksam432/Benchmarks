@@ -1,0 +1,2 @@
+pair_style vashishta
+pair_coeff * * ${potdir}/SiO.1990.vashishta Si O
