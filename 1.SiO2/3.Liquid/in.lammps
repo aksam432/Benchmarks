@@ -1,8 +1,9 @@
 ###########################################
-# Isolated_atom energies
+# NVT+NVE test
 #
 ###########################################
 variable potdir string "../../potentials"
+variable tag index vashishta # vashista | tensorial 
 
 # Initialization
 units metal
@@ -17,23 +18,66 @@ read_data  SiO2_liq.data
 mass 1 28.0855
 mass 2 15.994
 
-include ${potdir}/in.vashishta
+include ${potdir}/in.${tag}
 
 
-# Monitoring
-thermo 1
-thermo_style custom step atoms pe etotal
+neighbor 2.0 bin
+neigh_modify every 1 delay 0 check yes
+
+minimize 1.0e-6 1.0e-8 1000 1000
+
+reset_timestep 0
+
+velocity all create 3600.0 12345 mom yes rot yes dist gaussian
+
+thermo          1
+thermo_style    custom step temp ke pe etotal vol press pxx pyy pzz 
 
 
-dump         dmin all custom 9 minimization.lammpstrj id type x y z fx fy fz
-dump_modify dmin sort id
+variable s    equal step
+variable n    equal atoms
+variable t    equal temp
+variable ke   equal ke
+variable pe   equal pe
+variable etot equal etotal
+variable v    equal vol
+variable p    equal press
+
+fix out all print 10 "${s} ${n} ${t} ${ke} ${pe} ${etot} ${v} ${p}" &
+    file thermo.dat screen no title "# step natoms temp ke pe etotal vol press"
 
 
-# Energy valriable
-minimize  1.0e-6 1.0e-8 1000 1000
+dump            traj all custom 100 traj.lammpstrj id type element x y z vx vy vz
+dump_modify     traj element Si O sort id first yes
+
+fix             1 all nvt temp 3600 3600 $(100.0*dt)
+run             20000
+
+unfix 1
+unfix out
+undump traj
 
 
+# Stage 2 NVE  production -> energy drift + rdf
 
+reset_timestep 0
+
+# RDF: Si-Si, Si-O (O around Si), O-Si (Si around O), O-O
+# columns per pair: g(r), cumulative coordination number
+compute         rdf all rdf 400 1 1 1 2 2 1 2 2 cutoff 6.0
+
+fix             rdfavg all ave/time 10 200 2000 c_rdf[*] file rdf_${tag}.dat mode vector
+
+fix out all print 10 "${s} ${n} ${t} ${ke} ${pe} ${etot} ${v} ${p}" &
+    file thermo.dat screen no title "# step natoms temp ke pe etotal vol press"
+
+dump            traj all custom 500 traj_nve_${tag}.lammpstrj id type element x y z vx vy vz
+dump_modify     traj element Si O sort id first yes
+
+fix             2 all nve
+run             20000
+
+write_data      SiO2_liq_after_nve_${tag}.data
 
 
 
