@@ -1,5 +1,0 @@
-variable model index tensorial-metal.ptb
-variable backend index cpu
-
-pair_style chemtrain ${backend}
-pair_coeff * * ${model}

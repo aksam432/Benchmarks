@@ -3,7 +3,8 @@
 #
 ###########################################
 
-variable potdir string "../../potentials"
+variable potdir string "../../potentials/vashishta"
+variable tag index vashishta # vashista | tensorial 
 
 # Initialization
 units metal
@@ -18,7 +19,7 @@ create_box 2 mybox
 mass 1 28.0855
 mass 2 15.994
 
-include ${potdir}/in.vashishta
+include ${potdir}/in.${tag}
 
 
 

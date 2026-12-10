@@ -2,7 +2,7 @@
 # NVT+NVE test
 #
 ###########################################
-variable potdir string "../../potentials"
+variable potdir string "../../potentials/vashishta"
 variable tag index vashishta # vashista | tensorial 
 
 # Initialization

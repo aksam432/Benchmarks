@@ -1,0 +1,5 @@
+variable model index tensorial-metal-nequip.ptb
+variable backend index cuda
+
+pair_style chemtrain ${backend}
+pair_coeff * * ${model}
